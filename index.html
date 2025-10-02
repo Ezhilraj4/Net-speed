@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Network Speed Tracker (Simulated)</title>
+    <style>
+        /* --- CSS for Styling --- */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f0f4f8;
+            margin: 0;
+            color: #333;
+        }
+
+        h1 {
+            color: #1a2a44;
+            margin-bottom: 40px;
+        }
+
+        .gauge-container {
+            width: 300px;
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gauge-meter {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #dc3545 0% 33%, /* Red (Low) */
+                #ffc107 33% 66%, /* Yellow (Medium) */
+                #28a745 66% 100% /* Green (High) */
+            );
+            transform: rotate(-45deg); /* Start at -45 degrees for the half-circle effect */
+            position: absolute;
+            top: 0;
+            left: 0;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 50%, 0% 50%); /* Half-circle visibility */
+        }
+
+        .gauge-inner-circle {
+            width: 260px;
+            height: 260px;
+            background-color: #f0f4f8;
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+
+        .gauge-needle {
+            width: 50%;
+            height: 4px;
+            background-color: #333;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0% 50%;
+            transition: transform 0.5s ease-out;
+            transform: rotate(-135deg); /* Starting position (0 Mbps) */
+            z-index: 10;
+        }
+
+        .gauge-center-pin {
+            width: 15px;
+            height: 15px;
+            background-color: #333;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 11;
+        }
+
+        .speed-display {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #speedValue {
+            font-size: 3em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .unit {
+            font-size: 1.2em;
+            color: #666;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Live Network Speed Tracker</h1>
+
+    <div class="gauge-container">
+        <div class="gauge-meter"></div>
+        <div class="gauge-inner-circle"></div>
+        <div id="gaugeNeedle" class="gauge-needle"></div>
+        <div class="gauge-center-pin"></div>
+    </div>
+
+    <div class="speed-display">
+        <span id="speedValue">0.0</span>
+        <span class="unit">Mbps</span>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT for Functionality (Simulated) ---
+
+        const speedValueDisplay = document.getElementById('speedValue');
+        const gaugeNeedle = document.getElementById('gaugeNeedle');
+        
+        // Define the range of the gauge (0 to MAX_SPEED Mbps)
+        const MAX_SPEED = 100; // Adjust this value (e.g., 100 Mbps)
+        
+        // The gauge rotates from -135 degrees (0 Mbps) to +45 degrees (MAX_SPEED Mbps).
+        // Total rotation is 180 degrees.
+        const START_ROTATION = -135;
+        const TOTAL_ROTATION = 180;
+
+        /**
+         * Calculates the degree of rotation for the needle based on the speed.
+         * @param {number} speed - The current speed in Mbps.
+         */
+        function calculateRotation(speed) {
+            // Cap the speed at the max speed to prevent over-rotation
+            const cappedSpeed = Math.min(speed, MAX_SPEED);
+            
+            // Calculate the percentage of the max speed
+            const speedPercentage = cappedSpeed / MAX_SPEED;
+            
+            // Calculate the rotation angle (0% speed = -135 deg, 100% speed = +45 deg)
+            const rotation = START_ROTATION + (speedPercentage * TOTAL_ROTATION);
+            
+            return rotation;
+        }
+
+        /**
+         * Updates the gauge and the displayed speed.
+         * @param {number} currentSpeed - The speed to display and set the needle for.
+         */
+        function updateGauge(currentSpeed) {
+            // 1. Update the numeric display
+            speedValueDisplay.textContent = currentSpeed.toFixed(1);
+
+            // 2. Update the needle position
+            const rotation = calculateRotation(currentSpeed);
+            gaugeNeedle.style.transform = `rotate(${rotation}deg)`;
+        }
+
+        /**
+         * Simulation function to represent a live speed test.
+         * In a real application, this is where you would run your speed test logic.
+         */
+        function startSpeedSimulation() {
+            let simulatedSpeed = 0;
+            let targetSpeed = 0; // The target speed to animate toward
+
+            // The simulation loop runs every 1 second
+            setInterval(() => {
+                // In a real-world app, you would fetch the actual speed here
+                // Example: targetSpeed = actualSpeedTestFunction();
+                
+                // --- SIMULATION LOGIC ---
+                // Randomly change the target speed every few seconds
+                if (Math.random() < 0.3) { // 30% chance to set a new target
+                    targetSpeed = Math.random() * MAX_SPEED;
+                }
+                
+                // Easing the current speed toward the target speed for a smoother look
+                const easeFactor = 0.05;
+                simulatedSpeed += (targetSpeed - simulatedSpeed) * easeFactor;
+                // --- END SIMULATION LOGIC ---
+                
+                updateGauge(simulatedSpeed);
+                
+            }, 100); // Update every 100 milliseconds for a smooth animation
+        }
+
+        // Start the simulation when the page loads
+        document.addEventListener('DOMContentLoaded', startSpeedSimulation);
+    </script>
+</body>
+</html>
